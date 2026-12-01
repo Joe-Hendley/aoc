@@ -62,6 +62,7 @@ pub fn read_test_input(year: usize, day: usize) -> Result<String, io::Error> {
 fn get_solver(year: usize, day: usize) -> Option<Box<dyn Solution>> {
     return match year {
         2025 => solutions::y2025::get_solver(day),
+        2026 => solutions::y2026::get_solver(day),
         _ => None,
     };
 }
