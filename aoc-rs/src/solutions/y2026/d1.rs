@@ -4,41 +4,35 @@ use crate::Solution;
 
 pub struct D1 {}
 
+fn solve(input: &String, asc: bool) -> i32 {
+    let mut ids = HashMap::new();
+    for id in input.split("\n").map(|s| s.parse::<i32>().unwrap()) {
+        ids.entry(id).and_modify(|n| *n += 1).or_insert(1);
+    }
+
+    let mut idcounts = Vec::new();
+    for (id, count) in ids.iter() {
+        idcounts.push((id, count));
+    }
+
+    // there's probably a neater way of doing this
+    idcounts.sort_by(match asc {
+        true => |a: &(&i32, &i32), b: &(&i32, &i32)| b.1.cmp(a.1),
+        false => |a: &(&i32, &i32), b: &(&i32, &i32)| a.1.cmp(b.1),
+    });
+
+    return idcounts[0..3]
+        .iter()
+        .fold(1, |acc, idcount| acc * idcount.0);
+}
+
 impl Solution for D1 {
     fn solve_part_1(&self, input: &String) -> i32 {
-        let mut ids = HashMap::new();
-        for id in input.split("\n").map(|s| s.parse::<i32>().unwrap()) {
-            ids.entry(id).and_modify(|n| *n += 1).or_insert(1);
-        }
-
-        let mut idcounts = Vec::new();
-        for (id, count) in ids.iter() {
-            idcounts.push((id, count));
-        }
-
-        idcounts.sort_by(|a, b| b.1.cmp(a.1));
-
-        return idcounts[0..3]
-            .iter()
-            .fold(1, |acc, idcount| acc * idcount.0);
+        solve(input, true)
     }
 
     fn solve_part_2(&self, input: &String) -> i32 {
-        let mut ids = HashMap::new();
-        for id in input.split("\n").map(|s| s.parse::<i32>().unwrap()) {
-            ids.entry(id).and_modify(|n| *n += 1).or_insert(1);
-        }
-
-        let mut idcounts = Vec::new();
-        for (id, count) in ids.iter() {
-            idcounts.push((id, count));
-        }
-
-        idcounts.sort_by(|a, b| a.1.cmp(b.1));
-
-        return idcounts[0..3]
-            .iter()
-            .fold(1, |acc, idcount| acc * idcount.0);
+        solve(input, false)
     }
 }
 
