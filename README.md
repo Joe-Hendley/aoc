@@ -1,2 +1,5 @@
 # aoc
-advent of code orchestrator
+
+advent of code orchestrator + solvers in
+
+- rust
