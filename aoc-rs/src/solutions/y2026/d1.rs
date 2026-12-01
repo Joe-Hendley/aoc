@@ -1,3 +1,4 @@
+use itertools::Itertools;
 use std::collections::HashMap;
 
 use crate::Solution;
@@ -6,24 +7,21 @@ pub struct D1 {}
 
 fn solve(input: &String, asc: bool) -> i32 {
     let mut ids = HashMap::new();
-    for id in input.split("\n").map(|s| s.parse::<i32>().unwrap()) {
-        ids.entry(id).and_modify(|n| *n += 1).or_insert(1);
-    }
+    input
+        .split("\n")
+        .map(|s| s.parse::<i32>().unwrap())
+        .for_each(|id| {
+            ids.entry(id).and_modify(|n| *n += 1).or_insert(1);
+        });
 
-    let mut idcounts = Vec::new();
-    for (id, count) in ids.iter() {
-        idcounts.push((id, count));
-    }
+    let idcounts: Vec<(&i32, &i32)> = ids.iter().sorted_by(|a, b| b.1.cmp(a.1)).collect();
 
-    // there's probably a neater way of doing this
-    idcounts.sort_by(match asc {
-        true => |a: &(&i32, &i32), b: &(&i32, &i32)| b.1.cmp(a.1),
-        false => |a: &(&i32, &i32), b: &(&i32, &i32)| a.1.cmp(b.1),
-    });
+    let slice = match asc {
+        true => idcounts[0..3].to_vec(),
+        false => idcounts[idcounts.len() - 3..idcounts.len()].to_vec(),
+    };
 
-    return idcounts[0..3]
-        .iter()
-        .fold(1, |acc, idcount| acc * idcount.0);
+    return slice.iter().fold(1, |acc, idcount| acc * idcount.0);
 }
 
 impl Solution for D1 {
