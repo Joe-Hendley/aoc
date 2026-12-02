@@ -4,23 +4,15 @@ use crate::Solution;
 
 pub struct D2 {}
 
-const NUM_WAYPOINTS: i32 = 6;
-fn waypoints(c: char) -> i32 {
-    return match c {
-        'r' => 0,
-        'o' => 1,
-        'y' => 2,
-        'g' => 3,
-        'b' => 4,
-        'v' => 5,
-        _ => panic!("{} not a waypoint", c),
-    };
+const WAYPOINTS: [char; 6] = ['r', 'o', 'y', 'g', 'b', 'v'];
+fn waypoint_index(c: char) -> i32 {
+    return WAYPOINTS.iter().enumerate().find(|i| i.1 == &c).unwrap().0 as i32;
 }
 
 fn distance(current_waypoint: char, next_waypoint: char) -> i32 {
-    let dist = waypoints(next_waypoint) - waypoints(current_waypoint);
+    let dist = waypoint_index(next_waypoint) - waypoint_index(current_waypoint);
     return match dist < 1 {
-        true => dist + NUM_WAYPOINTS,
+        true => dist + WAYPOINTS.len() as i32,
         false => dist,
     };
 }
@@ -47,29 +39,24 @@ impl Solution for D2 {
                 .or_insert(1);
         });
 
-        let mut remaining = vec!['r', 'o', 'y', 'g', 'b', 'v'];
+        let mut remaining: Vec<&char> = total_waypoints.keys().collect();
         let mut current_waypoint = 'r';
         let mut total_distance = 0;
 
         while remaining.len() > 0 {
             let next_waypoint_index = remaining
                 .iter()
-                .map(|w| distance(current_waypoint, *w))
+                .map(|w| distance(current_waypoint, **w))
                 .enumerate()
                 .max_by(|a, b| a.1.cmp(&b.1))
                 .unwrap()
                 .0;
 
             let next_waypoint = remaining[next_waypoint_index];
+            total_distance += distance(current_waypoint, *next_waypoint)
+                + (WAYPOINTS.len() as i32 * (total_waypoints[&next_waypoint] - 1));
 
-            if total_waypoints.contains_key(&next_waypoint) {
-                total_distance += distance(current_waypoint, next_waypoint);
-                total_distance += NUM_WAYPOINTS * (total_waypoints[&next_waypoint] - 1);
-
-                current_waypoint = next_waypoint
-            }
-
-            remaining.remove(next_waypoint_index);
+            current_waypoint = *remaining.remove(next_waypoint_index);
         }
 
         return total_distance;
