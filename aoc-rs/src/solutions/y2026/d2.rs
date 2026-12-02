@@ -52,7 +52,6 @@ impl Solution for D2 {
         let mut total_distance = 0;
 
         while remaining.len() > 0 {
-            // find greatest distance from current (I know it's the same regardless of input, but a generic solution is more interesting)
             let next_waypoint_index = remaining
                 .iter()
                 .map(|w| distance(current_waypoint, *w))
