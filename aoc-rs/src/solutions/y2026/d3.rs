@@ -54,7 +54,7 @@ fn detect_squares(grid: &CharGrid, x: usize, y: usize) -> i32 {
 }
 
 impl Solution for D3 {
-    fn solve_part_1(&self, input: &String) -> i32 {
+    fn solve_part_1(&self, input: &String) -> String {
         let grid = new_char_grid_from_string(input.clone());
         let mut squares = 0;
 
@@ -65,11 +65,11 @@ impl Solution for D3 {
                 }
             }
         }
-        return squares;
+        return squares.to_string();
     }
 
-    fn solve_part_2(&self, _input: &String) -> i32 {
-        return 0;
+    fn solve_part_2(&self, _input: &String) -> String {
+        return 0.to_string();
     }
 }
 
@@ -83,7 +83,7 @@ mod tests {
 
         let solver = D3 {};
 
-        assert_eq!(solver.solve_part_1(&input), 1);
+        assert_eq!(solver.solve_part_1(&input), "1");
         Ok(())
     }
 
@@ -93,7 +93,7 @@ mod tests {
 
         let solver = D3 {};
 
-        assert_eq!(solver.solve_part_2(&input), 5);
+        assert_eq!(solver.solve_part_2(&input), "5");
         Ok(())
     }
 }

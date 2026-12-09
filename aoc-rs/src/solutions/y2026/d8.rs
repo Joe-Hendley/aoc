@@ -3,12 +3,12 @@ use crate::Solution;
 pub struct D8 {}
 
 impl Solution for D8 {
-    fn solve_part_1(&self, _input: &String) -> i32 {
-        return 0;
+    fn solve_part_1(&self, _input: &String) -> String {
+        return 0.to_string();
     }
 
-    fn solve_part_2(&self, _input: &String) -> i32 {
-        return 0;
+    fn solve_part_2(&self, _input: &String) -> String {
+        return 0.to_string();
     }
 }
 
@@ -22,7 +22,7 @@ mod tests {
 
         let solver = D8 {};
 
-        assert_eq!(solver.solve_part_1(&input), 0);
+        assert_eq!(solver.solve_part_1(&input), "0");
         Ok(())
     }
 
@@ -32,7 +32,7 @@ mod tests {
 
         let solver = D8 {};
 
-        assert_eq!(solver.solve_part_2(&input), 0);
+        assert_eq!(solver.solve_part_2(&input), "0");
         Ok(())
     }
 }

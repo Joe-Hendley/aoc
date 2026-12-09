@@ -25,12 +25,12 @@ fn solve(input: &String, asc: bool) -> i32 {
 }
 
 impl Solution for D1 {
-    fn solve_part_1(&self, input: &String) -> i32 {
-        solve(input, true)
+    fn solve_part_1(&self, input: &String) -> String {
+        solve(input, true).to_string()
     }
 
-    fn solve_part_2(&self, input: &String) -> i32 {
-        solve(input, false)
+    fn solve_part_2(&self, input: &String) -> String {
+        solve(input, false).to_string()
     }
 }
 
@@ -44,7 +44,7 @@ mod tests {
 
         let solver = D1 {};
 
-        assert_eq!(solver.solve_part_1(&input), 186276);
+        assert_eq!(solver.solve_part_1(&input), "186276");
         Ok(())
     }
 
@@ -54,7 +54,7 @@ mod tests {
 
         let solver = D1 {};
 
-        assert_eq!(solver.solve_part_2(&input), 193050);
+        assert_eq!(solver.solve_part_2(&input), "193050");
         Ok(())
     }
 }

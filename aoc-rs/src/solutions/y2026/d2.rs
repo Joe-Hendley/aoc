@@ -18,7 +18,7 @@ fn distance(current_waypoint: char, next_waypoint: char) -> i32 {
 }
 
 impl Solution for D2 {
-    fn solve_part_1(&self, input: &String) -> i32 {
+    fn solve_part_1(&self, input: &String) -> String {
         let mut total_distance = 0;
         let mut current_waypoint = 'r';
         input.chars().for_each(|waypoint| {
@@ -27,10 +27,10 @@ impl Solution for D2 {
             current_waypoint = waypoint
         });
 
-        return total_distance;
+        return total_distance.to_string();
     }
 
-    fn solve_part_2(&self, input: &String) -> i32 {
+    fn solve_part_2(&self, input: &String) -> String {
         let mut total_waypoints = HashMap::new();
         input.chars().for_each(|waypoint| {
             total_waypoints
@@ -59,7 +59,7 @@ impl Solution for D2 {
             current_waypoint = *remaining.remove(next_waypoint_index);
         }
 
-        return total_distance;
+        return total_distance.to_string();
     }
 }
 
@@ -78,7 +78,10 @@ mod tests {
 
         let solver = D2 {};
         test_data.iter().for_each(|(input, expected_result)| {
-            assert_eq!(solver.solve_part_1(&input.to_string()), *expected_result)
+            assert_eq!(
+                solver.solve_part_1(&input.to_string()),
+                *expected_result.to_string()
+            )
         });
 
         Ok(())
@@ -97,7 +100,7 @@ mod tests {
         test_data.iter().for_each(|(input, expected_result)| {
             assert_eq!(
                 solver.solve_part_2(&input.to_string()),
-                *expected_result,
+                *expected_result.to_string(),
                 "{}",
                 input
             )

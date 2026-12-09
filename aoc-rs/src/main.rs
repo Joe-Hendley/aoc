@@ -5,8 +5,8 @@ use std::{env, fs, io};
 pub mod solutions;
 
 pub trait Solution {
-    fn solve_part_1(&self, input: &String) -> i32;
-    fn solve_part_2(&self, input: &String) -> i32;
+    fn solve_part_1(&self, input: &String) -> String;
+    fn solve_part_2(&self, input: &String) -> String;
 }
 
 fn main() -> Result<(), Box<dyn Error>> {

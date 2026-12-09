@@ -5,7 +5,7 @@ use crate::Solution;
 pub struct D1 {}
 
 impl Solution for D1 {
-    fn solve_part_1(&self, input: &String) -> i32 {
+    fn solve_part_1(&self, input: &String) -> String {
         let mut result = 0;
         input
             .split("\n")
@@ -17,10 +17,10 @@ impl Solution for D1 {
                 return diff + position;
             });
 
-        return result;
+        return result.to_string();
     }
 
-    fn solve_part_2(&self, input: &String) -> i32 {
+    fn solve_part_2(&self, input: &String) -> String {
         let mut result = 0;
         input
             .split("\n")
@@ -30,7 +30,7 @@ impl Solution for D1 {
                 return get_bounded_position(diff + position);
             });
 
-        return result;
+        return result.to_string();
     }
 }
 
@@ -104,7 +104,7 @@ mod tests {
 
         let solver = D1 {};
 
-        assert_eq!(solver.solve_part_1(&input), 3);
+        assert_eq!(solver.solve_part_1(&input), "3");
         Ok(())
     }
 
@@ -114,7 +114,7 @@ mod tests {
 
         let solver = D1 {};
 
-        assert_eq!(solver.solve_part_2(&input), 6);
+        assert_eq!(solver.solve_part_2(&input), "6");
         Ok(())
     }
 }

@@ -97,7 +97,7 @@ fn apply_instructions(instructions: &Vec<Box<dyn Instruction>>, start: i32) -> V
 }
 
 impl Solution for D5 {
-    fn solve_part_1(&self, input: &String) -> i32 {
+    fn solve_part_1(&self, input: &String) -> String {
         let instructions: Vec<Box<dyn Instruction>> = input
             .split(" ")
             .map(|i| parse_instruction(i).unwrap())
@@ -123,11 +123,12 @@ impl Solution for D5 {
             unique_results.insert(*r, true);
         });
 
-        return unique_results.keys().sum();
+        let s: i32 = unique_results.keys().sum();
+        return s.to_string();
     }
 
     // slow
-    fn solve_part_2(&self, input: &String) -> i32 {
+    fn solve_part_2(&self, input: &String) -> String {
         let instructions: Vec<Box<dyn Instruction>> = input
             .split(" ")
             .map(|i| parse_instruction(i).unwrap())
@@ -156,7 +157,8 @@ impl Solution for D5 {
             numbers_to_visit = new_numbers_to_visit
         }
 
-        return unique_results.keys().sum();
+        let s: i32 = unique_results.keys().sum();
+        return s.to_string();
     }
 }
 
@@ -169,7 +171,7 @@ mod tests {
 
         let solver = D5 {};
 
-        assert_eq!(solver.solve_part_1(&input), 4268);
+        assert_eq!(solver.solve_part_1(&input), "4268");
         Ok(())
     }
 
@@ -179,7 +181,7 @@ mod tests {
 
         let solver = D5 {};
 
-        assert_eq!(solver.solve_part_2(&input), 35332647);
+        assert_eq!(solver.solve_part_2(&input), "35332647");
         Ok(())
     }
 }
