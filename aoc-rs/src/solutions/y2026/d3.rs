@@ -4,12 +4,12 @@ pub struct D3 {}
 
 // TODO: genericise
 fn new_char_grid_from_string(contents: String) -> CharGrid {
-    let split: Vec<&str> = contents.split("\n\n").collect();
+    let split: Vec<&str> = contents.lines().collect();
 
     return CharGrid {
         height: split.len(),
         width: split[0].len(),
-        contents: contents.chars().collect(),
+        contents: split.join("").chars().collect(),
     };
 }
 
@@ -42,12 +42,10 @@ fn detect_squares(grid: &CharGrid, x: usize, y: usize) -> i32 {
     };
 
     for offset in 1..max_offset {
-        println!("{}", offset);
         if grid.element_at(x + offset, y) == TREE
             && grid.element_at(x, y + offset) == TREE
             && grid.element_at(x + offset, y + offset) == TREE
         {
-            println!("{} {} {}", x, y, offset);
             squares += 1
         };
     }
@@ -59,11 +57,6 @@ impl Solution for D3 {
     fn solve_part_1(&self, input: &String) -> i32 {
         let grid = new_char_grid_from_string(input.clone());
         let mut squares = 0;
-        for y in 0..grid.height() {
-            for x in 0..grid.width() {
-                print!("{}", grid.element_at(x, y))
-            }
-        }
 
         for y in 0..grid.height() - 1 {
             for x in 0..grid.width() - 1 {
@@ -86,38 +79,21 @@ mod tests {
 
     #[test]
     fn test_part_1() -> Result<(), Box<dyn std::error::Error>> {
-        let test_data = vec![(
-            "#.###
-.##.#
-##.##
-.#.#.
-.##.#
-",
-            1,
-        )];
+        let input = crate::read_test_input(2026, 3)?;
 
         let solver = D3 {};
-        test_data.iter().for_each(|(input, expected_result)| {
-            assert_eq!(solver.solve_part_1(&input.to_string()), *expected_result)
-        });
 
+        assert_eq!(solver.solve_part_1(&input), 1);
         Ok(())
     }
 
     #[test]
     fn test_part_2() -> Result<(), Box<dyn std::error::Error>> {
-        let test_data = vec![("", 0)];
+        let input = crate::read_test_input(2026, 3)?;
 
         let solver = D3 {};
-        test_data.iter().for_each(|(input, expected_result)| {
-            assert_eq!(
-                solver.solve_part_2(&input.to_string()),
-                *expected_result,
-                "{}",
-                input
-            )
-        });
 
+        assert_eq!(solver.solve_part_2(&input), 5);
         Ok(())
     }
 }
