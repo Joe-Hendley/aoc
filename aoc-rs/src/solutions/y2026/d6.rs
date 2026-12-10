@@ -87,11 +87,11 @@ fn insert_and_track_if_empty(
         return;
     }
 
-    if *grid.element_at(x, y) != -1 {
+    if *grid.element_at(x, y).unwrap() != -1 {
         return;
     }
 
-    grid.insert(x, y, v);
+    grid.insert(x, y, v).unwrap();
     placed.insert(v, true);
 }
 
@@ -111,12 +111,12 @@ impl Solution for D6 {
 
         let mut placed = HashMap::new();
 
-        grid.insert(0, 0, *first_corner.0);
+        grid.insert(0, 0, *first_corner.0).unwrap();
         placed.insert(*first_corner.0, true);
 
         for y in 0..grid.height() {
             for x in 0..grid.width() {
-                match global_conns.get(&grid.element_at(x, y)) {
+                match global_conns.get(&grid.element_at(x, y).unwrap()) {
                     Some(_) => (),
                     None => {
                         println!("placed: {:?}", placed.keys());
@@ -126,7 +126,7 @@ impl Solution for D6 {
                             "element at x:{} y:{} v:{} not in global conns",
                             x,
                             y,
-                            grid.element_at(x, y)
+                            grid.element_at(x, y).unwrap()
                         )
                     }
                 }
@@ -140,15 +140,15 @@ impl Solution for D6 {
                 // println!("{}", grid.to_string());
                 let mut conns_to_ignore = vec![];
                 if x > 0 {
-                    conns_to_ignore.push(grid.element_at(x - 1, y))
+                    conns_to_ignore.push(grid.element_at(x - 1, y).unwrap())
                 }
                 if y > 0 {
-                    conns_to_ignore.push(grid.element_at(x, y - 1))
+                    conns_to_ignore.push(grid.element_at(x, y - 1).unwrap())
                 }
 
                 // println!("ignoring {:?}", conns_to_ignore);
 
-                let mut conns_to_place: Vec<&i32> = global_conns[&grid.element_at(x, y)]
+                let mut conns_to_place: Vec<&i32> = global_conns[grid.element_at(x, y).unwrap()]
                     .keys()
                     .filter(|n| !conns_to_ignore.contains(&n))
                     .filter(|n| !placed.contains_key(&n))
@@ -189,7 +189,7 @@ impl Solution for D6 {
                             );
                         } else if y == 0 {
                             // if we're on the LHS, we need to validate which one goes left and which one goes down
-                            let lhs_conns = global_conns.get(&grid.element_at(x + 1, y));
+                            let lhs_conns = global_conns.get(&grid.element_at(x + 1, y).unwrap());
                             if lhs_conns != None
                                 && lhs_conns.unwrap().contains_key(conns_to_place[0])
                             {
@@ -227,18 +227,18 @@ impl Solution for D6 {
                         // otherwise, we can blindly place the one with fewer conns to the right and the other down
                         // println!("{}", placed.contains_key(conns[0]));
                         if !placed.contains_key(conns_to_place[0])
-                            && *grid.element_at(x + 1, y) == -1
+                            && *grid.element_at(x + 1, y).unwrap() == -1
                         {
                             // println!("placing {}", conns[0]);
-                            grid.insert(x + 1, y, *conns_to_place[0]);
+                            grid.insert(x + 1, y, *conns_to_place[0]).unwrap();
                             placed.insert(*conns_to_place[0], true);
                         }
 
                         if !placed.contains_key(conns_to_place[1])
-                            && *grid.element_at(x, y + 1) == -1
+                            && *grid.element_at(x, y + 1).unwrap() == -1
                         {
                             // println!("placing {}", conns[1]);
-                            grid.insert(x, y + 1, *conns_to_place[1]);
+                            grid.insert(x, y + 1, *conns_to_place[1]).unwrap();
                             placed.insert(*conns_to_place[1], true);
                         }
                     }
@@ -248,16 +248,16 @@ impl Solution for D6 {
                             // println!("placing {}", conns[0]);
                             if y == side_length - 1 {
                                 // at bottom, so only option is right
-                                grid.insert(x + 1, y, *conns_to_place[0])
+                                grid.insert(x + 1, y, *conns_to_place[0]).unwrap()
                             } else if x == side_length - 1 {
                                 // at right, so only option is down
-                                grid.insert(x, y + 1, *conns_to_place[0]);
+                                grid.insert(x, y + 1, *conns_to_place[0]).unwrap();
                             } else {
                                 // check for empty spaces
-                                if *grid.element_at(x + 1, y) == -1 {
-                                    grid.insert(x + 1, y, *conns_to_place[0]);
-                                } else if *grid.element_at(x, y + 1) == -1 {
-                                    grid.insert(x, y + 1, *conns_to_place[0]);
+                                if *grid.element_at(x + 1, y).unwrap() == -1 {
+                                    grid.insert(x + 1, y, *conns_to_place[0]).unwrap();
+                                } else if *grid.element_at(x, y + 1).unwrap() == -1 {
+                                    grid.insert(x, y + 1, *conns_to_place[0]).unwrap();
                                 } else {
                                     panic!("can't insert 1 conn!")
                                 }
@@ -288,6 +288,7 @@ impl Solution for D6 {
 
         return grid
             .element_at(side_length / 2, side_length / 2)
+            .unwrap()
             .to_string();
     }
 

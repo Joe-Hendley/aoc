@@ -4,6 +4,18 @@ pub struct Grid<T> {
     contents: Vec<T>,
 }
 
+#[derive(Eq, PartialEq, Hash, Clone, Copy)]
+pub enum Dir {
+    Up,
+    Down,
+    Left,
+    Right,
+}
+
+pub fn dirs() -> [Dir; 4] {
+    return [Dir::Up, Dir::Down, Dir::Left, Dir::Right];
+}
+
 pub fn new_empty_grid<T: std::clone::Clone>(height: usize, width: usize, default: T) -> Grid<T> {
     return Grid {
         height: height,
@@ -23,20 +35,40 @@ pub fn new_from_string(contents: String) -> Grid<char> {
 }
 
 impl<T> Grid<T> {
-    pub fn insert(&mut self, x: usize, y: usize, value: T) {
-        self.contents[x + (y * self.width)] = value
+    pub fn insert(&mut self, x: usize, y: usize, value: T) -> Result<(), ()> {
+        if x > self.width || y > self.height {
+            return Err(());
+        }
+        self.contents[x + (y * self.width)] = value;
+
+        return Ok(());
     }
 
-    pub fn element_at(&self, x: usize, y: usize) -> &T {
-        if x >= self.width {
-            panic!("element_at x oob x:{} y:{}", x, y)
+    pub fn element_at(&self, x: usize, y: usize) -> Option<&T> {
+        if x > self.width || y > self.height {
+            return None;
         }
 
-        if y >= self.height {
-            panic!("element_at y oob x:{} y:{}", x, y)
+        return Some(&self.contents[x + (y * self.width)]);
+    }
+
+    pub fn element_in_dir(&self, x0: usize, y0: usize, dir: Dir) -> Option<&T> {
+        if (dir == Dir::Up && y0 == 0) || (dir == Dir::Left && x0 == 0) {
+            return None;
         }
 
-        return &self.contents[x + (y * self.width)];
+        let (x, y) = match dir {
+            Dir::Up => (x0, y0 - 1),
+            Dir::Down => (x0, y0 + 1),
+            Dir::Left => (x0 - 1, y0),
+            Dir::Right => (x0 + 1, y0),
+        };
+
+        if x >= self.width || y >= self.height {
+            return None;
+        }
+
+        return Some(&self.contents[x + (y * self.width)]);
     }
 
     pub fn width(&self) -> usize {

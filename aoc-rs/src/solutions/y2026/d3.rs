@@ -12,9 +12,9 @@ fn detect_squares_orthogonal(grid: &grid::Grid<char>, x: usize, y: usize) -> i32
     };
 
     for offset in 1..max_offset {
-        if grid.element_at(x + offset, y) == TREE
-            && grid.element_at(x, y + offset) == TREE
-            && grid.element_at(x + offset, y + offset) == TREE
+        if grid.element_at(x + offset, y).unwrap() == TREE
+            && grid.element_at(x, y + offset).unwrap() == TREE
+            && grid.element_at(x + offset, y + offset).unwrap() == TREE
         {
             squares += 1
         };
@@ -25,12 +25,12 @@ fn detect_squares_orthogonal(grid: &grid::Grid<char>, x: usize, y: usize) -> i32
 
 impl Solution for D3 {
     fn solve_part_1(&self, input: &String) -> String {
-        let grid = grid::new_from_string((input.clone()));
+        let grid = grid::new_from_string(input.clone());
         let mut squares = 0;
 
         for y in 0..grid.height() - 1 {
             for x in 0..grid.width() - 1 {
-                if grid.element_at(x, y) == TREE {
+                if grid.element_at(x, y).unwrap() == TREE {
                     squares += detect_squares_orthogonal(&grid, x, y)
                 }
             }
