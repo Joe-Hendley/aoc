@@ -18,6 +18,8 @@ mod d8;
 use d8::D8;
 mod d9;
 use d9::D9;
+mod d10;
+use d10::D10;
 
 pub fn get_solver(day: usize) -> Option<Box<dyn Solution>> {
     return match day {
@@ -30,6 +32,7 @@ pub fn get_solver(day: usize) -> Option<Box<dyn Solution>> {
         7 => Some(Box::new(D7 {})),
         8 => Some(Box::new(D8 {})),
         9 => Some(Box::new(D9 {})),
+        10 => Some(Box::new(D10 {})),
         _ => None,
     };
 }

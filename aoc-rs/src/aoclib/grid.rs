@@ -34,6 +34,14 @@ pub fn new_from_string(contents: String) -> Grid<char> {
     };
 }
 
+pub fn new_from_nested_vecs<T: std::clone::Clone>(contents: Vec<Vec<T>>) -> Grid<T> {
+    return Grid {
+        height: contents.len(),
+        width: contents[0].len(),
+        contents: contents.iter().flatten().map(|i| i.to_owned()).collect(),
+    };
+}
+
 impl<T> Grid<T> {
     pub fn insert(&mut self, x: usize, y: usize, value: T) -> Result<(), ()> {
         if x > self.width || y > self.height {
@@ -50,6 +58,26 @@ impl<T> Grid<T> {
         }
 
         return Some(&self.contents[x + (y * self.width)]);
+    }
+
+    //    fn filter<P>(self, predicate: P) -> Filter<Self, P>
+    // where
+    //     Self: Sized,
+    //     P: FnMut(&Self::Item) -> bool,
+    // {
+
+    pub fn filtered_element_locations(&self, predicate: fn(&T) -> bool) -> Vec<(usize, usize)> {
+        let mut coords = Vec::new();
+
+        for y in 0..self.height() {
+            for x in 0..self.width() {
+                if predicate(self.element_at(x, y).unwrap()) {
+                    coords.push((x, y))
+                }
+            }
+        }
+
+        return coords;
     }
 
     pub fn element_in_dir(&self, x0: usize, y0: usize, dir: Dir) -> Option<&T> {
