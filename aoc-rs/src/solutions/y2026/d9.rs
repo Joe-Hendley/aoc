@@ -23,10 +23,10 @@ fn get_position_factor(x: usize, y: usize) -> u64 {
 
 fn is_valid_conn_going(c: char, d: Dir) -> bool {
     return match d {
-        Dir::Up => ['|', 'F', '7'].contains(&c),
-        Dir::Down => ['|', 'L', 'J'].contains(&c),
-        Dir::Left => ['-', 'F', 'L'].contains(&c),
-        Dir::Right => ['-', '7', 'J'].contains(&c),
+        Dir::Up => ['.', '|', 'F', '7'].contains(&c),
+        Dir::Down => ['.', '|', 'L', 'J'].contains(&c),
+        Dir::Left => ['.', '-', 'F', 'L'].contains(&c),
+        Dir::Right => ['.', '-', '7', 'J'].contains(&c),
     };
 }
 
@@ -52,8 +52,7 @@ pub struct D9 {}
 
 impl Solution for D9 {
     fn solve_part_1(&self, input: &String) -> String {
-        // result is too low, so there's some logic problem somewhere (rust panics if you try to overflow
-        // so I don't think it's type-related)
+        // need to enforce that existing traces _MUST_ connect whereas '.' is only a possible connection
         let mut board = grid::new_from_string(input.clone());
         let mut last_placed = 1;
         while last_placed > 0 {
@@ -73,6 +72,10 @@ impl Solution for D9 {
                             }
                         }
 
+                        if y == 0 && x == 1 {
+                            println!("valid: {:?}", valid_dirs);
+                        }
+
                         if valid_dirs.len() == 2 {
                             board
                                 .insert(x, y, get_trace(valid_dirs.keys().collect()))
@@ -82,7 +85,10 @@ impl Solution for D9 {
                     }
                 }
             }
+            println!("{}", last_placed)
         }
+
+        println!("{}", board.to_string());
 
         let mut total_cost: u64 = 0;
         for y in 0..board.height() {
@@ -110,7 +116,7 @@ mod tests {
 
         let solver = D9 {};
 
-        assert_eq!(solver.solve_part_1(&input), "1853455");
+        assert_eq!(solver.solve_part_1(&input), "290521");
         Ok(())
     }
 

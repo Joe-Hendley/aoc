@@ -4,7 +4,7 @@ pub struct Grid<T> {
     contents: Vec<T>,
 }
 
-#[derive(Eq, PartialEq, Hash, Clone, Copy)]
+#[derive(Eq, PartialEq, Hash, Clone, Copy, Debug)]
 pub enum Dir {
     Up,
     Down,
@@ -91,4 +91,19 @@ impl<T> Grid<T> {
 
     //     return lines.join("\n");
     // }
+}
+
+impl Grid<char> {
+    pub fn to_string(&self) -> String {
+        let mut lines: Vec<String> = Vec::new();
+        for y in 0..self.height() {
+            let mut line = Vec::new();
+            for x in 0..self.width() {
+                line.push(format!("{}", self.element_at(x, y).unwrap()))
+            }
+            lines.push(line.join(""));
+        }
+
+        return lines.join("\n");
+    }
 }
