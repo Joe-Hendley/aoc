@@ -12,6 +12,17 @@ pub enum Dir {
     Right,
 }
 
+impl Dir {
+    pub fn offset(&self) -> (i32, i32) {
+        return match self {
+            Dir::Up => (0, -1),
+            Dir::Down => (0, 1),
+            Dir::Left => (-1, 0),
+            Dir::Right => (1, 0),
+        };
+    }
+}
+
 pub fn dirs() -> [Dir; 4] {
     return [Dir::Up, Dir::Down, Dir::Left, Dir::Right];
 }
@@ -85,12 +96,8 @@ impl<T> Grid<T> {
             return None;
         }
 
-        let (x, y) = match dir {
-            Dir::Up => (x0, y0 - 1),
-            Dir::Down => (x0, y0 + 1),
-            Dir::Left => (x0 - 1, y0),
-            Dir::Right => (x0 + 1, y0),
-        };
+        let (dx, dy) = dir.offset();
+        let (x, y) = ((x0 as i32 + dx) as usize, (y0 as i32 + dy) as usize);
 
         if x >= self.width || y >= self.height {
             return None;
