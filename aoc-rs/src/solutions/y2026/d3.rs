@@ -1,44 +1,14 @@
 use crate::Solution;
+use crate::aoclib::grid;
 
 pub struct D3 {}
 
-// TODO: genericise
-fn new_char_grid_from_string(contents: String) -> CharGrid {
-    let split: Vec<&str> = contents.lines().collect();
-
-    return CharGrid {
-        height: split.len(),
-        width: split[0].len(),
-        contents: split.join("").chars().collect(),
-    };
-}
-
-struct CharGrid {
-    height: usize,
-    width: usize,
-    contents: Vec<char>,
-}
-
-impl CharGrid {
-    fn element_at(&self, x: usize, y: usize) -> char {
-        return self.contents[x + (y * self.width)];
-    }
-
-    fn width(&self) -> usize {
-        return self.width;
-    }
-
-    fn height(&self) -> usize {
-        return self.height;
-    }
-}
-
-const TREE: char = '#';
-fn detect_squares(grid: &CharGrid, x: usize, y: usize) -> i32 {
+const TREE: &char = &'#';
+fn detect_squares_orthogonal(grid: &grid::Grid<char>, x: usize, y: usize) -> i32 {
     let mut squares = 0;
     let max_offset = match grid.width() - x < grid.height() - y {
         true => grid.width() - x,
-        false => grid.height - y,
+        false => grid.height() - y,
     };
 
     for offset in 1..max_offset {
@@ -55,13 +25,13 @@ fn detect_squares(grid: &CharGrid, x: usize, y: usize) -> i32 {
 
 impl Solution for D3 {
     fn solve_part_1(&self, input: &String) -> String {
-        let grid = new_char_grid_from_string(input.clone());
+        let grid = grid::new_from_string((input.clone()));
         let mut squares = 0;
 
         for y in 0..grid.height() - 1 {
             for x in 0..grid.width() - 1 {
                 if grid.element_at(x, y) == TREE {
-                    squares += detect_squares(&grid, x, y)
+                    squares += detect_squares_orthogonal(&grid, x, y)
                 }
             }
         }

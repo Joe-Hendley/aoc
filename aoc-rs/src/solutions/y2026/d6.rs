@@ -1,62 +1,8 @@
 use std::collections::HashMap;
 
-use crate::Solution;
+use crate::{Solution, aoclib::grid};
 
 // This is all somewhat fucked.
-
-// TODO: genericise with d3
-fn new_empty_grid(height: usize, width: usize, default: i32) -> Grid {
-    return Grid {
-        height: height,
-        width: width,
-        contents: vec![default; height * width],
-    };
-}
-
-struct Grid {
-    height: usize,
-    width: usize,
-    contents: Vec<i32>,
-}
-
-impl Grid {
-    fn insert(&mut self, x: usize, y: usize, value: i32) {
-        if x >= self.width {
-            panic!("insert x oob x:{x} y:{y} v:{value}")
-        }
-
-        if y >= self.height {
-            panic!("insert y oob x:{x} y:{y} v:{value}")
-        }
-
-        self.contents[x + (y * self.width)] = value
-    }
-
-    fn element_at(&self, x: usize, y: usize) -> i32 {
-        return self.contents[x + (y * self.width)];
-    }
-
-    fn width(&self) -> usize {
-        return self.width;
-    }
-
-    fn height(&self) -> usize {
-        return self.height;
-    }
-
-    fn to_string(&self) -> String {
-        let mut lines: Vec<String> = Vec::new();
-        for y in 0..self.height() {
-            let mut line = Vec::new();
-            for x in 0..self.width() {
-                line.push(format!("[{}]", self.element_at(x, y)))
-            }
-            lines.push(line.join(" "));
-        }
-
-        return lines.join("\n");
-    }
-}
 
 pub struct D6 {}
 
@@ -131,7 +77,7 @@ fn parse_nodes_and_build_connections(input: &String) -> HashMap<i32, HashMap<i32
 }
 
 fn insert_and_track_if_empty(
-    grid: &mut Grid,
+    grid: &mut grid::Grid<i32>,
     placed: &mut HashMap<i32, bool>,
     x: usize,
     y: usize,
@@ -141,7 +87,7 @@ fn insert_and_track_if_empty(
         return;
     }
 
-    if grid.element_at(x, y) != -1 {
+    if *grid.element_at(x, y) != -1 {
         return;
     }
 
@@ -154,7 +100,7 @@ impl Solution for D6 {
         let global_conns = parse_nodes_and_build_connections(input);
         // according to the problem, the lighting system is square, so conns.len() should be a square of the sides
         let side_length = (global_conns.len() as f32).sqrt() as usize;
-        let mut grid = new_empty_grid(side_length, side_length, -1);
+        let mut grid = grid::new_empty_grid(side_length, side_length, -1);
 
         // find a corner, and use that to start building the grid somewhat arbitrarily (rotation is unimportant)
         let first_corner = global_conns
@@ -175,7 +121,7 @@ impl Solution for D6 {
                     None => {
                         println!("placed: {:?}", placed.keys());
                         println!("");
-                        println!("{}", grid.to_string());
+                        //println!("{}", grid.to_string());
                         panic!(
                             "element at x:{} y:{} v:{} not in global conns",
                             x,
@@ -281,7 +227,7 @@ impl Solution for D6 {
                         // otherwise, we can blindly place the one with fewer conns to the right and the other down
                         // println!("{}", placed.contains_key(conns[0]));
                         if !placed.contains_key(conns_to_place[0])
-                            && grid.element_at(x + 1, y) == -1
+                            && *grid.element_at(x + 1, y) == -1
                         {
                             // println!("placing {}", conns[0]);
                             grid.insert(x + 1, y, *conns_to_place[0]);
@@ -289,7 +235,7 @@ impl Solution for D6 {
                         }
 
                         if !placed.contains_key(conns_to_place[1])
-                            && grid.element_at(x, y + 1) == -1
+                            && *grid.element_at(x, y + 1) == -1
                         {
                             // println!("placing {}", conns[1]);
                             grid.insert(x, y + 1, *conns_to_place[1]);
@@ -308,9 +254,9 @@ impl Solution for D6 {
                                 grid.insert(x, y + 1, *conns_to_place[0]);
                             } else {
                                 // check for empty spaces
-                                if grid.element_at(x + 1, y) == -1 {
+                                if *grid.element_at(x + 1, y) == -1 {
                                     grid.insert(x + 1, y, *conns_to_place[0]);
-                                } else if grid.element_at(x, y + 1) == -1 {
+                                } else if *grid.element_at(x, y + 1) == -1 {
                                     grid.insert(x, y + 1, *conns_to_place[0]);
                                 } else {
                                     panic!("can't insert 1 conn!")
@@ -328,7 +274,7 @@ impl Solution for D6 {
                         println!("ignored: {:?}", conns_to_ignore);
                         println!("placed: {:?}", placed.keys());
                         println!("");
-                        println!("{}", grid.to_string());
+                        // println!("{}", grid.to_string());
                         panic!(
                             "we have many connections! how! x:{x} y:{y} {:?}",
                             conns_to_place

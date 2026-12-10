@@ -2,6 +2,7 @@ use std::error::Error;
 use std::path::Path;
 use std::{env, fs, io};
 
+pub mod aoclib;
 pub mod solutions;
 
 pub trait Solution {
