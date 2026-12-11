@@ -1,3 +1,4 @@
+#[derive(Clone)]
 pub struct Grid<T> {
     height: usize,
     width: usize,

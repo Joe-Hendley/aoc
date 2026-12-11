@@ -33,8 +33,8 @@ struct MapSquare {
 }
 
 fn walk_to_shelter(
-    mut grid: Grid<MapSquare>,
-    mut unvisited: HashMap<(usize, usize), i32>,
+    grid: &mut Grid<MapSquare>,
+    unvisited: &mut HashMap<(usize, usize), i32>,
     x: usize,
     y: usize,
     current_steps: i32,
@@ -94,7 +94,7 @@ fn walk_to_shelter(
 
     return walk_to_shelter(
         grid,
-        unvisited.clone(),
+        &mut unvisited.clone(),
         next_coords.0,
         next_coords.1,
         *next_steps,
@@ -133,14 +133,15 @@ fn parse_region(input: String) -> Region {
 fn shortest_shelter_all_robots(region: Region) -> i32 {
     let mut steps = 0;
     for (x, y) in region.robots {
-        match walk_to_shelter(region.grid, HashMap::new(), x, y, 0) {
+        let mut grid = region.grid.clone();
+        let mut unvisited = HashMap::new();
+        match walk_to_shelter(&mut grid, &mut unvisited, x, y, 0) {
             Some(n) => steps += n,
             None => panic!("no path found!"),
         };
     }
 
-    // TODO: djikstra
-    return region.robots.iter().map(|_r| return 1).sum();
+    steps
 }
 
 impl Solution for D10 {
@@ -148,8 +149,8 @@ impl Solution for D10 {
         return input
             .split("\n\n")
             .map(|raw_region| parse_region(raw_region.to_string()))
-            .map(|region| shortest_shelter_all_robots(&region))
-            .product::<i32>()
+            .map(|region| shortest_shelter_all_robots(region) as i64)
+            .product::<i64>()
             .to_string();
     }
 
@@ -168,7 +169,7 @@ mod tests {
 
         let solver = D10 {};
 
-        assert_eq!(solver.solve_part_1(&input), "0");
+        assert_eq!(solver.solve_part_1(&input), "48384");
         Ok(())
     }
 
@@ -178,7 +179,7 @@ mod tests {
 
         let solver = D10 {};
 
-        assert_eq!(solver.solve_part_2(&input), "0");
+        assert_eq!(solver.solve_part_2(&input), "11,424");
         Ok(())
     }
 }
