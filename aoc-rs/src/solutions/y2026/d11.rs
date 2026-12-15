@@ -8,6 +8,21 @@ enum Instruction {
     SubAccFromV(i64, Conditional),
 }
 
+impl Instruction {
+    fn apply_forward(&self, acc: i64) -> i64 {
+        match self {
+            Instruction::AddVToAcc(v, c) => match c.apply(acc) {
+                true => return acc + v,
+                false => return acc,
+            },
+            Instruction::SubAccFromV(v, c) => match c.apply(acc) {
+                true => return v - acc,
+                false => return acc,
+            },
+        }
+    }
+}
+
 #[derive(Clone, Copy, Debug)]
 enum Conditional {
     Always,
@@ -70,128 +85,99 @@ fn parse_conditional_part(s: &str) -> Conditional {
 
 impl Solution for D11 {
     fn solve_part_1(&self, input: &String) -> String {
-        let mut acc = 2026;
-        input
+        return input
             .lines()
             .map(|l| parse_instruction(l))
-            .for_each(|i| match i {
-                Instruction::AddVToAcc(v, c) => {
-                    if c.apply(acc) {
-                        acc += v
-                    }
-                }
-                Instruction::SubAccFromV(v, c) => {
-                    if c.apply(acc) {
-                        acc = v - acc
-                    }
-                }
-            });
-
-        acc.to_string()
+            .fold(2026, |acc, i| i.apply_forward(acc))
+            .to_string();
     }
+
+    // logic is correct but algorithm gets bogged down with exponential growth, need to be clevererer
 
     fn solve_part_2(&self, _input: &String) -> String {
         let mut locations: Vec<i64> = vec![2026];
-        _input
-            .lines()
-            .map(|l| parse_instruction(l))
-            .rev()
-            .for_each(|i| {
-                match i {
-                    Instruction::AddVToAcc(v, c) => match c {
-                        Conditional::Always => {
-                            locations = locations.iter().map(|acc| acc - v).collect()
-                        }
-                        Conditional::AccLessThan(cv) => {
-                            locations = locations
-                                .iter()
-                                .flat_map(|acc| {
-                                    let mut new_accs: Vec<i64> = vec![];
-                                    println!("add lt acc:{acc} v:{v} cv:{cv} acc-v:{}", acc - v);
-                                    if acc >= &cv {
-                                        new_accs.push(*acc);
-                                    }
+        _input.lines().map(|l| parse_instruction(l)).rev().for_each(
+            |instruction| match instruction {
+                Instruction::AddVToAcc(v, c) => match c {
+                    Conditional::Always => {
+                        locations = locations.iter().map(|acc| acc - v).collect()
+                    }
+                    Conditional::AccLessThan(cv) => {
+                        locations = locations
+                            .iter()
+                            .flat_map(|acc| {
+                                let mut new_accs: Vec<i64> = vec![];
+                                if acc >= &cv {
+                                    new_accs.push(*acc);
+                                }
 
-                                    if acc - v <= cv {
-                                        new_accs.push(acc - v);
-                                    };
+                                if acc - v < cv {
+                                    new_accs.push(acc - v);
+                                };
 
-                                    return new_accs;
-                                })
-                                .collect()
-                        }
-                        Conditional::AccGreaterThan(cv) => {
-                            locations = locations
-                                .iter()
-                                .flat_map(|acc| {
-                                    let mut new_accs: Vec<i64> = vec![];
-                                    println!("add gt acc:{acc} v:{v} cv:{cv} acc-v:{}", acc - v);
-                                    if acc <= &cv {
-                                        new_accs.push(*acc);
-                                    }
+                                return new_accs;
+                            })
+                            .collect()
+                    }
+                    Conditional::AccGreaterThan(cv) => {
+                        locations = locations
+                            .iter()
+                            .flat_map(|acc| {
+                                let mut new_accs: Vec<i64> = vec![];
+                                if acc <= &cv {
+                                    new_accs.push(*acc);
+                                }
 
-                                    if acc - v >= cv {
-                                        new_accs.push(acc - v);
-                                    };
+                                if acc - v > cv {
+                                    new_accs.push(acc - v);
+                                };
 
-                                    return new_accs;
-                                })
-                                .collect()
-                        }
-                    },
-                    Instruction::SubAccFromV(v, c) => match c {
-                        Conditional::Always => {
-                            locations = locations.iter().map(|acc| v - acc).collect()
-                        }
-                        Conditional::AccLessThan(cv) => {
-                            locations = locations
-                                .iter()
-                                .flat_map(|acc| {
-                                    let mut new_accs: Vec<i64> = vec![];
-                                    println!(
-                                        "sub lt acc:{acc} v:{v} cv:{cv} v-acc:{} v-cv{}",
-                                        v - acc,
-                                        v - cv
-                                    );
-                                    if acc >= &cv {
-                                        new_accs.push(*acc);
-                                    }
+                                return new_accs;
+                            })
+                            .collect()
+                    }
+                },
+                Instruction::SubAccFromV(v, c) => match c {
+                    Conditional::Always => {
+                        locations = locations.iter().map(|acc| v - acc).collect()
+                    }
+                    Conditional::AccLessThan(cv) => {
+                        locations = locations
+                            .iter()
+                            .flat_map(|acc| {
+                                let mut new_accs: Vec<i64> = vec![];
+                                if acc >= &cv {
+                                    new_accs.push(*acc);
+                                }
 
-                                    if v - acc >= v - cv {
-                                        new_accs.push(v - acc);
-                                    };
+                                if v - acc < cv {
+                                    new_accs.push(v - acc);
+                                };
 
-                                    return new_accs;
-                                })
-                                .collect()
-                        }
-                        Conditional::AccGreaterThan(cv) => {
-                            locations = locations
-                                .iter()
-                                .flat_map(|acc| {
-                                    let mut new_accs: Vec<i64> = vec![];
-                                    println!(
-                                        "sub gt acc:{acc} v:{v} cv:{cv} v-acc:{} v-cv{}",
-                                        v - acc,
-                                        v - cv
-                                    );
-                                    if acc <= &cv {
-                                        new_accs.push(*acc);
-                                    }
+                                return new_accs;
+                            })
+                            .collect()
+                    }
+                    Conditional::AccGreaterThan(cv) => {
+                        locations = locations
+                            .iter()
+                            .flat_map(|acc| {
+                                let mut new_accs: Vec<i64> = vec![];
+                                if acc <= &cv {
+                                    new_accs.push(*acc);
+                                }
 
-                                    if v - acc <= v - cv {
-                                        new_accs.push(v - acc);
-                                    };
+                                if v - acc > cv {
+                                    new_accs.push(v - acc);
+                                };
 
-                                    return new_accs;
-                                })
-                                .collect()
-                        }
-                    },
-                }
-                println!("{:?}", i);
-                println!("{:?}", locations)
-            });
+                                return new_accs;
+                            })
+                            .collect()
+                    }
+                },
+            },
+        );
 
         return locations.len().to_string();
     }
